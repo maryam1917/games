@@ -1,0 +1,22 @@
+{% extends 'games/base.html' %}
+
+{% block title %}Dice Roll Guess{% endblock %}
+{% block bodyclass %}game-dice{% endblock %}
+
+{% block content %}
+    <h1>DICE ROLL<br>GUESS</h1>
+
+    {% if not message %}
+        <p class="subtitle">pick a number, 1 to 6</p>
+        <div class="btn-row">
+            {% for n in options %}
+                <a class="btn" href="{% url 'dice' %}?guess={{ n }}">{{ n }}</a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="message">{{ message }}</div>
+        <div class="btn-row">
+            <a class="btn" href="{% url 'dice' %}">ROLL AGAIN</a>
+        </div>
+    {% endif %}
+{% endblock %}

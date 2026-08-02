@@ -1,0 +1,15 @@
+{% extends 'games/base.html' %}
+
+{% block title %}Arcade{% endblock %}
+{% block bodyclass %}game-home{% endblock %}
+
+{% block content %}
+    <h1>MINI<br>ARCADE</h1>
+    <p class="subtitle">insert coin &middot; pick a game</p>
+
+    <div class="menu-list">
+        <a class="btn" href="{% url 'number_guess' %}">NUMBER GUESS</a>
+        <a class="btn" href="{% url 'trivia' %}">TRIVIA QUIZ</a>
+        <a class="btn" href="{% url 'dice' %}">DICE ROLL</a>
+    </div>
+{% endblock %}

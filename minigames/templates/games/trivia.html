@@ -1,0 +1,31 @@
+{% extends 'games/base.html' %}
+
+{% block title %}cd D:\my_django_project{% endblock %}
+{% block bodyclass %}game-trivia{% endblock %}
+
+{% block content %}
+    {% if finished %}
+        <h1>QUIZ<br>COMPLETE</h1>
+        <p class="subtitle">SCORE: {{ score }} / {{ total }}</p>
+        <div class="btn-row">
+            <a class="btn" href="{% url 'trivia' %}">PLAY AGAIN</a>
+        </div>
+    {% else %}
+        <h1>TRIVIA<br>QUIZ</h1>
+        <p class="subtitle">Q{{ q_index|add:1 }} / {{ total }} &middot; SCORE {{ score }}</p>
+        <p style="font-size: 13px; margin: 14px 0 18px; line-height: 1.6;">{{ question.question }}</p>
+
+        {% if feedback %}
+            <div class="message">{{ feedback }}</div>
+            <div class="btn-row">
+                <a class="btn" href="{% url 'trivia' %}?q={{ next_q }}&score={{ score }}">NEXT →</a>
+            </div>
+        {% else %}
+            <div class="answer-list">
+                {% for option in question.options %}
+                    <a class="btn btn-wide" href="{% url 'trivia' %}?q={{ q_index }}&score={{ score }}&answer={{ forloop.counter0 }}">{{ option }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}

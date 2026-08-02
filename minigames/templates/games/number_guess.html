@@ -1,0 +1,26 @@
+{% extends 'games/base.html' %}
+
+{% block title %}Number Guess{% endblock %}
+{% block bodyclass %}game-guess{% endblock %}
+
+{% block content %}
+    <h1>NUMBER<br>GUESS</h1>
+    <p class="subtitle">1&ndash;50 &middot; attempts: {{ attempts }}</p>
+
+    {% if message %}
+        <div class="message">{{ message }}</div>
+    {% endif %}
+
+    {% if not game_over %}
+        <form method="GET" action="{% url 'number_guess' %}" style="margin-top: 18px;">
+            <input type="hidden" name="secret" value="{{ secret }}">
+            <input type="hidden" name="attempts" value="{{ attempts }}">
+            <input type="number" name="guess" min="1" max="50" required autofocus>
+            <button type="submit" class="btn">GUESS</button>
+        </form>
+    {% else %}
+        <div class="btn-row">
+            <a class="btn" href="{% url 'number_guess' %}">PLAY AGAIN</a>
+        </div>
+    {% endif %}
+{% endblock %}

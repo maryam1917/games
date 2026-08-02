@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Arcade{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-deep: #10142b;
+        --bg-panel: #1b2149;
+        --bg-screen: #0b0e22;
+        --trim-gold: #f2c14e;
+        --text-light: #f2eefc;
+        --text-dim: #9aa0c9;
+
+        /* default (home page) accent = gold, overridden per game via body class */
+        --accent: #f2c14e;
+        --accent-dim: #7a682a;
+    }
+
+    body.game-guess  { --accent: #ff3d81; --accent-dim: #6e1c3c; }
+    body.game-trivia { --accent: #35e6d1; --accent-dim: #145c54; }
+    body.game-dice   { --accent: #ffce54; --accent-dim: #7a5f1f; }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+            radial-gradient(circle at 50% -10%, #232a5c 0%, var(--bg-deep) 60%);
+        font-family: 'Space Mono', monospace;
+        color: var(--text-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+    }
+
+    .cabinet {
+        width: 100%;
+        max-width: 480px;
+        background: var(--bg-panel);
+        border-radius: 22px;
+        padding: 18px;
+        box-shadow:
+            0 0 0 2px #05071a,
+            0 20px 50px rgba(0,0,0,0.55);
+    }
+
+    .marquee {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        padding-bottom: 14px;
+    }
+    .marquee span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--trim-gold);
+        box-shadow: 0 0 6px var(--trim-gold);
+        animation: blink 1.6s infinite ease-in-out;
+    }
+    .marquee span:nth-child(odd) { animation-delay: 0.4s; }
+    .marquee span:nth-child(3n)  { animation-delay: 0.8s; }
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.15; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .marquee span { animation: none; }
+    }
+
+    .screen {
+        position: relative;
+        background: var(--bg-screen);
+        border-radius: 12px;
+        border: 3px solid #05071a;
+        padding: 34px 26px 30px;
+        overflow: hidden;
+        text-align: center;
+    }
+    .screen::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+            to bottom,
+            rgba(255,255,255,0.035) 0px,
+            rgba(255,255,255,0.035) 1px,
+            transparent 1px,
+            transparent 3px
+        );
+        pointer-events: none;
+    }
+    .screen::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 60px rgba(0,0,0,0.6);
+        pointer-events: none;
+    }
+
+    h1 {
+        font-family: 'Press Start 2P', monospace;
+        font-size: clamp(15px, 4.2vw, 20px);
+        line-height: 1.6;
+        color: var(--accent);
+        text-shadow: 0 0 12px var(--accent);
+        margin: 0 0 6px;
+        letter-spacing: 1px;
+        position: relative;
+    }
+
+    .subtitle {
+        color: var(--text-dim);
+        font-size: 13px;
+        margin: 0 0 22px;
+        position: relative;
+    }
+
+    .content { position: relative; }
+
+    .message {
+        margin-top: 20px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--accent-dim);
+        background: rgba(255,255,255,0.04);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    /* Joystick-style round buttons */
+    .btn, a.btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 6px;
+        min-width: 92px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        border: none;
+        background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dim) 100%);
+        color: #10142b;
+        font-family: 'Space Mono', monospace;
+        font-weight: 700;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow:
+            0 4px 0 var(--accent-dim),
+            0 6px 14px rgba(0,0,0,0.4);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn:hover, a.btn:hover {
+        transform: translateY(2px);
+        box-shadow:
+            0 2px 0 var(--accent-dim),
+            0 4px 10px rgba(0,0,0,0.4);
+    }
+    .btn:focus-visible, a.btn:focus-visible {
+        outline: 3px solid var(--text-light);
+        outline-offset: 3px;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+
+    .btn-wide {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 12px 18px;
+        margin: 6px 0;
+        border-radius: 12px;
+        white-space: normal;
+        line-height: 1.4;
+    }
+    .answer-list { margin-top: 8px; }
+
+    input[type="number"] {
+        padding: 10px;
+        width: 90px;
+        text-align: center;
+        font-family: 'Space Mono', monospace;
+        font-size: 15px;
+        border-radius: 8px;
+        border: 2px solid var(--accent-dim);
+        background: #0b0e22;
+        color: var(--text-light);
+        margin-right: 8px;
+    }
+    input[type="number"]:focus-visible {
+        outline: 2px solid var(--accent);
+    }
+
+    .menu-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+    .menu-list a.btn { width: 100%; }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 18px;
+        font-size: 11px;
+        color: var(--text-dim);
+        text-decoration: none;
+        letter-spacing: 0.5px;
+    }
+    .back-link:hover { color: var(--text-light); }
+</style>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+    <div class="cabinet">
+        <div class="marquee">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="screen">
+            <div class="content">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+        <a class="back-link" href="{% url 'games_home' %}">&larr; BACK TO ARCADE</a>
+    </div>
+</body>
+</html>
